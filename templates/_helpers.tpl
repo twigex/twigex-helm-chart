@@ -91,29 +91,12 @@
 {{- fail "twigex.db.name is required (MySQL database identifier)" -}}
 {{- end -}}
 
-{{/* 10. cube: apiSecret / callbackSecret OR existingSecret.name */}}
-{{- if .Values.cube.enabled -}}
-{{- if not .Values.cube.existingSecret.name -}}
-{{- if not .Values.cube.apiSecret -}}
-{{- fail "cube.apiSecret is required when cube.enabled=true and cube.existingSecret.name is not set" -}}
-{{- end -}}
-{{- if not .Values.cube.callbackSecret -}}
-{{- fail "cube.callbackSecret is required when cube.enabled=true and cube.existingSecret.name is not set" -}}
-{{- end -}}
-{{- end -}}
-{{- if .Values.cube.internalUrl -}}
-{{- if not (regexMatch "^https?://[^ ]+$" .Values.cube.internalUrl) -}}
-{{- fail (printf "cube.internalUrl %q must be a valid http(s):// URL" .Values.cube.internalUrl) -}}
-{{- end -}}
-{{- end -}}
-{{- end -}}
-
-{{/* 11. strategy enum */}}
+{{/* 10. strategy enum */}}
 {{- if not (or (eq .Values.twigex.strategy "Recreate") (eq .Values.twigex.strategy "RollingUpdate")) -}}
 {{- fail (printf "twigex.strategy must be Recreate|RollingUpdate; got %q" .Values.twigex.strategy) -}}
 {{- end -}}
 
-{{/* 12. service.type enum */}}
+{{/* 11. service.type enum */}}
 {{- if not (or (eq .Values.twigex.service.type "ClusterIP") (eq .Values.twigex.service.type "NodePort") (eq .Values.twigex.service.type "LoadBalancer")) -}}
 {{- fail (printf "twigex.service.type must be ClusterIP|NodePort|LoadBalancer; got %q" .Values.twigex.service.type) -}}
 {{- end -}}
@@ -121,7 +104,7 @@
 {{- fail "twigex.service.nodePort is required when twigex.service.type=NodePort" -}}
 {{- end -}}
 
-{{/* 13. Service port sanity */}}
+{{/* 12. Service port sanity */}}
 {{- if or (lt (int .Values.twigex.service.port) 1) (gt (int .Values.twigex.service.port) 65535) -}}
 {{- fail (printf "twigex.service.port %d out of range" (int .Values.twigex.service.port)) -}}
 {{- end -}}
@@ -129,7 +112,7 @@
 {{- fail (printf "twigex.service.targetPort %d out of range" (int .Values.twigex.service.targetPort)) -}}
 {{- end -}}
 
-{{/* 14. pdb: only one of minAvailable / maxUnavailable */}}
+{{/* 13. pdb: only one of minAvailable / maxUnavailable */}}
 {{- $a := .Values.twigex.pdb.minAvailable -}}
 {{- $b := .Values.twigex.pdb.maxUnavailable -}}
 {{- if and (and $a $a | toString) (and $b $b | toString) -}}
@@ -144,14 +127,6 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/managed-by: Helm
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" | quote }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
-{{- end -}}
-
-{{- define "cube.fullSecretName" -}}
-{{- if .Values.cube.existingSecret.name -}}
-{{- .Values.cube.existingSecret.name -}}
-{{- else -}}
-{{- printf "%s-cube-secret" .Release.Name -}}
-{{- end -}}
 {{- end -}}
 
 

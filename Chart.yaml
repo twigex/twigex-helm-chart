@@ -2,8 +2,8 @@ apiVersion: v2
 name: twigex
 description: A Helm chart for deploying Twigex — the unified workspace for modern businesses.
 type: application
-version: 0.0.40
-appVersion: "0.17.3"
+version: 0.0.41
+appVersion: "0.18.0"
 # Minimum k8s we test against. Bump when using APIs that require newer.
 kubeVersion: ">=1.24.0-0"
 keywords:
@@ -13,7 +13,6 @@ keywords:
   - documents
   - office
   - collabora
-  - cubejs
   - analytics
   - realtime
   - livekit
@@ -44,8 +43,10 @@ annotations:
     - name: Documentation
       url: https://twigex.com/docs
   artifacthub.io/changes: |
-    - kind: added
-      description: first-release
+    - kind: changed
+      description: Bundled app image updated to 0.18.0
+    - kind: removed
+      description: Cube.js analytics stack removed — Twigex 0.18.0 replaces Cube.js with a built-in query engine
 dependencies:
   - name: redis
     version: 27.0.17

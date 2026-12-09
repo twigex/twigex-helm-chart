@@ -50,10 +50,9 @@ helm install test . --dry-run \
   --set mariadb.rootPassword=test-root
 ```
 
-If your change touches MariaDB modes, ingress, or the Cube stack,
+If your change touches MariaDB modes or ingress,
 also render those paths (e.g. `--set mariadb.mode=external`,
-`--set ingress.enabled=true,ingress.tls.enabled=true`,
-`--set cube.enabled=true,cube.apiSecret=x,cube.callbackSecret=y`).
+`--set ingress.enabled=true,ingress.tls.enabled=true`).
 Real `helm install` + `kubectl get all` verification on a test cluster is
 expected for anything that changes rendered resources.
 

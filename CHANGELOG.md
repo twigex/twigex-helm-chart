@@ -4,6 +4,20 @@ All notable changes to this chart are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the chart follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.0.41] - 2026-11-20
+
+### Changed
+
+- Bundled app image updated to 0.18.0.
+
+### Removed
+
+- The Cube.js analytics stack (`cube.*` values, `cube-api` / `cube-router` / `cube-worker` / `cube-secret` / `cube-config` / `cube-pdb` templates, and the `TWIGEX_COLLIMATO_CUBE_*` env vars on the Twigex app). Twigex 0.18.0 replaces Cube.js with a built-in query engine and no longer reads those env vars or serves the internal Cube API endpoint. Installations that still need Cube must stay on chart 0.0.40 with app version 0.17.3 or older. Upgrades from chart-managed Cube deployments leave the cube pods/services behind — delete them manually (`kubectl delete deploy,svc -l app.kubernetes.io/instance=<release> -n <ns>`, or helm3-keep label) after upgrading.
+
+### Notes
+
+- On first start, Twigex 0.18.0 runs two automatic database migrations (`datasets_instead_of_cubes`, `project_tables_collation`); no manual action is required, but let the first boot finish before judging the upgrade.
+
 ## [0.0.40] - 2026-11-20
 
 ### Changed

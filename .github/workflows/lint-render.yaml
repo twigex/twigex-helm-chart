@@ -51,19 +51,6 @@ jobs:
             --set ingress.tls.enabled=true \
             --set ingress.certManagerIssuer=letsencrypt
 
-      - name: Render — Cube analytics stack
-        run: |
-          helm template ci . \
-            --set domain=example.com \
-            --set twigex.admin.password=ci-password \
-            --set twigex.server.encryptKey=000102030405060708090a0b0c0d0e0f \
-            --set redis.auth.password=ci-redis \
-            --set mariadb.password=ci-db \
-            --set mariadb.rootPassword=ci-root \
-            --set cube.enabled=true \
-            --set cube.apiSecret=ci-api-secret \
-            --set cube.callbackSecret=ci-callback-secret
-
       - name: Verify chart packages cleanly (dependency resolved)
         run: |
           helm dependency update .
