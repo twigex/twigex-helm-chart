@@ -50,7 +50,7 @@ If this layout doesn't exist yet, agents may propose it but should confirm with 
 2. **`twigex.server.encryptKey` is immutable in practice.** It's exactly 32 hex chars (`openssl rand -hex 16`). Rotating it after go-live invalidates all encrypted data in the DB. Never regenerate it in an upgrade script.
 3. **`mariadb.password` cannot be changed after first boot** with embedded MariaDB without reinitializing the DB (data loss). Treat it as a one-time-set value.
 4. **Ingress is opt-in.** Don't assume `ingress.enabled=true`; check the values file before assuming the app is externally reachable.
-5. **All chart-owned resources are prefixed with `<Release.Name>`.** The app Deployment is `<release>-twigex`, mariadb (in embedded mode) is `<release>-mariadb-deployment`, cube resources are `<release>-cube-api`, `<release>-cube-router`, `<release>-cube-worker-1`, etc. The app Service is bare `<release>` (matches the `Service: {{ .Release.Name }}` convention). The MariaDB mode is selected via `mariadb.mode` (`embedded | external`); the chart renders no MariaDB resources when `mode=external`. To find every resource for one install:
+5. **All chart-owned resources are prefixed with `<Release.Name>`.** The app Deployment is `<release>-twigex`, mariadb (in embedded mode) is `<release>-mariadb-deployment`, The app Service is bare `<release>` (matches the `Service: {{ .Release.Name }}` convention). The MariaDB mode is selected via `mariadb.mode` (`embedded | external`); the chart renders no MariaDB resources when `mode=external`. To find every resource for one install:
    ```
    kubectl get all -l app.kubernetes.io/instance=<release> -n <namespace>
    ```

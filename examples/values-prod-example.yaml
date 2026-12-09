@@ -58,13 +58,6 @@ redis:
       enabled: true
       size: 5Gi
 
-# ── Optional: Cube.js analytics stack ─────────────────────────────────────
-# Fresh secrets per install: openssl rand -hex 32 (each)
-# cube:
-#   enabled: true
-#   apiSecret: CHANGE_ME-openssl-rand-hex-32
-#   callbackSecret: CHANGE_ME-openssl-rand-hex-32
-
 # ── Optional: office editing (EuroOffice deployed separately) ─────────────
 # (nest under the existing twigex: block)
 #   office:

@@ -40,7 +40,6 @@ and rotate:
   database, so protect it accordingly.
 - `twigex.admin.password`, `mariadb.password`, `mariadb.rootPassword`
 - `redis.auth.password`
-- `cube.apiSecret`, `cube.callbackSecret`
 - Storage / SMTP / LDAP credentials (`twigex.storage.*`,
   `twigex.smtp.*`, `twigex.ldap.*`)
 

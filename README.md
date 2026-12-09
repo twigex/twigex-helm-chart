@@ -128,25 +128,6 @@ When upgrading, please refer to the [Upgrading](#upgrading) section at the botto
 | `twigex.config` | Arbitrary `TWIGEX_<KEY>=value` env passthrough (hyphens become underscores) | object | `{}` |
 | `twigex.configFromSecrets` | Same shape, but each value is a `{name, key}` Secret reference | object | `{}` |
 
-### Cube.js Analytics (optional)
-
-When `cube.enabled=true`, the chart deploys cube-api / cube-router / cube-worker (Deployments + Services), a `cube-config` ConfigMap, and a `cube-secret` Secret, and injects `TWIGEX_COLLIMATO_CUBE_*` env vars into the Twigex app. Required values when enabling (the chart validator hard-fails without them, unless `cube.existingSecret.name` points at a user-managed Secret): `cube.apiSecret` and `cube.callbackSecret` — generate fresh ones per install with `openssl rand -hex 32`.
-
-| Name | Description | Type | Default |
-|------|-------------|------|---------|
-| `cube.enabled` | Deploy the Cube.js analytics backend | bool | `false` |
-| `cube.image.api.{repository,tag,pullPolicy}` | cube-api image | object | `cubejs/cube:latest` |
-| `cube.image.store.{repository,tag,pullPolicy}` | cubestore image (router + workers) | object | `cubejs/cubestore:latest` |
-| `cube.apiSecret` | Shared secret Cube verifies the Twigex JWT against (required unless `cube.existingSecret.name`) | string | `""` |
-| `cube.callbackSecret` | Secret sent back to Twigex on every Cube callback (required unless `cube.existingSecret.name`) | string | `""` |
-| `cube.existingSecret.name` | Use a user-managed Secret instead of a chart-managed one: the chart renders no cube Secret at all. cube-api reads it via `envFrom`, so it **must contain the literal key names** `CUBEJS_API_SECRET` and `CUBE_CALLBACK_SECRET` (the `cube.existingSecret.keys` remap applies only to the Twigex `secretKeyRef`s) | string | `""` |
-| `cube.api.replicas` | cube-api replicas | int | `1` |
-| `cube.api.service.port` | Port for the cube-api Service, container, and probes. Used by Twigex to build `TWIGEX_COLLIMATO_CUBE_API_URL` | int | `4000` |
-| `cube.api/storeRouter/storeWorker.resources` | Per-workload CPU/memory requests and limits | object | see `values.yaml` |
-| `cube.storeWorker.replicas` | cubestore worker replicas | int | `1` |
-| `cube.pdb.{enabled,minAvailable}` | PodDisruptionBudget for Cube workloads (minAvailable applies to all three). Default `enabled: false` — all cube workloads are single-replica, so a `minAvailable: 1` PDB blocks drains. | object | `enabled: false, minAvailable: 1` |
-| `cube.internalUrl` | Address Cube uses to call back into Twigex (`TWIGEX_INTERNAL_URL` on the cube-api pod). Default `http://<release>:<service.port>/api/internal/cube`; an override replaces the whole URL and **must** end in `/api/internal/cube`. | string | `""` |
-| `cube.devMode` | Cube.js dev mode | bool | `false` |
 
 ### Server
 
@@ -403,7 +384,7 @@ The following resources have `helm.sh/resource-policy: keep`, so `helm uninstall
 - `<release>-twigex-pvc` — application data
 - `<release>-mariadb-pvc` — database data (embedded mode)
 
-The cube Secret and the Bitnami Redis Secret have **no** keep annotation and are deleted on uninstall.
+The Bitnami Redis Secret has **no** keep annotation and is deleted on uninstall.
 
 > **⚠️ ArgoCD users:** Argo CD honors `helm.sh/resource-policy: keep` only like `Delete=false` (protection when the **Application is deleted**). It does **not** protect resources from pruning. With `syncPolicy.automated.prune: true`, a values change that stops rendering a kept resource — e.g. switching `mariadb.mode` from `embedded` to `external` — will cause Argo CD to **prune the `<release>-mariadb` PVC, deleting your database**. To keep such resources under Argo CD, add `argocd.argoproj.io/sync-options: Prune=false` to them (e.g. via a post-render patch) or set `prune: false` before changing the mode.
 
@@ -422,7 +403,7 @@ spec:
   source:
     repoURL: oci://ghcr.io/twigex/helm-charts
     chart: twigex
-    targetRevision: 0.0.40
+    targetRevision: 0.0.41
     helm:
       releaseName: twigex
       valuesObject:
@@ -462,7 +443,7 @@ spec:
 
 **Notes:**
 - The chart is published publicly on GHCR — no `imagePullSecrets` or repo credentials required. ArgoCD pulls `oci://ghcr.io/twigex/helm-charts/twigex` anonymously.
-- Pin `targetRevision` to a specific chart version (e.g. `0.0.40`) for reproducible deployments. Avoid floating tags like `latest`.
+- Pin `targetRevision` to a specific chart version (e.g. `0.0.41`) for reproducible deployments. Avoid floating tags like `latest`.
 - `domain` is the FQDN used for the app's Site URL, the Ingress host, and the TLS Secret name (resource names like the `<release>-twigex` Deployment derive from the release name). Change it to match your host (e.g. `twigex.example.com`).
 - `ingress.certManagerIssuer` triggers the chart to add the `cert-manager.io/cluster-issuer` annotation. The TLS Secret is created automatically by cert-manager, named after the sanitized `domain` (dots replaced by dashes, e.g. `twigex.example.com` → `twigex-example-com`). Replace `letsencrypt-prod` with your actual ClusterIssuer name (use `letsencrypt-staging` for dev to avoid rate limits).
 - To use your own TLS Secret with any name instead, set `ingress.tlsExistingSecret` (mutually exclusive with `ingress.certManagerIssuer`).

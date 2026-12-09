@@ -59,7 +59,7 @@ Rough sizing estimates for the full stack (Twigex + MariaDB + Redis + EuroOffice
 | **Large (prod)**      | 500+   | 16–32+    | 32–64+ GiB   | 1+ TiB    | External MariaDB Galera cluster. EuroOffice horizontally scaled. LiveKit multi-node with dedicated RTC.    |
 
 
-> ⚠️ **Default resource requests/limits are conservative** (`twigex.resources`: 100m/256Mi requests, 1 CPU/1Gi limits; cube workloads get their own defaults when enabled). The numbers above are **node sizing guides**, not what Kubernetes will reserve or throttle. For production, review and raise the explicit `resources:` blocks so the scheduler can binpack and prevent noisy-neighbor OOM kills.
+> ⚠️ **Default resource requests/limits are conservative** (`twigex.resources`: 100m/256Mi requests, 1 CPU/1Gi limits). The numbers above are **node sizing guides**, not what Kubernetes will reserve or throttle. For production, review and raise the explicit `resources:` blocks so the scheduler can binpack and prevent noisy-neighbor OOM kills.
 
 ---
 
@@ -430,7 +430,7 @@ helm uninstall twigex --namespace twigex
 kubectl delete namespace twigex
 ```
 
-> **Note:** PVCs (`<release>-twigex-pvc`, `<release>-mariadb-pvc`) and Secrets (`<release>-twigex`, `<release>-mariadb`) have `helm.sh/resource-policy: keep` and are NOT deleted by `helm uninstall` — but the `kubectl delete namespace` above **does** delete them, namespace contents included. Keep the PVCs/Secrets by uninstalling without deleting the namespace. The cube Secret and the Bitnami Redis Secret have no keep annotation and are removed by `helm uninstall`.
+> **Note:** PVCs (`<release>-twigex-pvc`, `<release>-mariadb-pvc`) and Secrets (`<release>-twigex`, `<release>-mariadb`) have `helm.sh/resource-policy: keep` and are NOT deleted by `helm uninstall` — but the `kubectl delete namespace` above **does** delete them, namespace contents included. Keep the PVCs/Secrets by uninstalling without deleting the namespace. The Bitnami Redis Secret has no keep annotation and is removed by `helm uninstall`.
 
 For a complete wipe (deletes everything, keep annotations included):
 

@@ -324,20 +324,6 @@ spec:
             {{- end }}
             - name: TWIGEX_LICENSE
               value: {{ .Values.twigex.license | quote }}
-            {{- if .Values.cube.enabled }}
-            - name: TWIGEX_COLLIMATO_CUBE_API_URL
-              value: {{ printf "http://%s-cube-api:%d" .Release.Name (int .Values.cube.api.service.port) | quote }}
-            - name: TWIGEX_COLLIMATO_CUBE_API_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "cube.fullSecretName" . | quote }}
-                  key: {{ .Values.cube.existingSecret.keys.CUBEJS_API_SECRET | quote }}
-            - name: TWIGEX_COLLIMATO_CUBE_CALLBACK_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "cube.fullSecretName" . | quote }}
-                  key: {{ .Values.cube.existingSecret.keys.CUBE_CALLBACK_SECRET | quote }}
-            {{- end }}
             {{- range $k, $v := .Values.twigex.config }}
             - name: TWIGEX_{{ $k | upper | replace "-" "_" }}
               value: {{ $v | quote }}

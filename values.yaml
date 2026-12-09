@@ -7,7 +7,6 @@
 #                             analytics passthrough, pod/deployment/service/network)
 #   mariadb.mode            — embedded | external
 #   redis.*                 — Bitnami Redis subchart values (cache)
-#   cube.*                  — Cube.js analytics backend (optional)
 #
 # Production secrets: never commit real values. Use --set, a git-ignored values
 # file, or an external secrets manager (Vault / External Secrets Operator).
@@ -383,83 +382,3 @@ redis:
       enabled: false
       size: 1Gi
 
-# ──────────────────────────────────────────────────────────────────────────
-# Cube.js analytics (optional)
-# ──────────────────────────────────────────────────────────────────────────
-#
-# When cube.enabled=true, the chart deploys:
-#   - cube-secret   (Secret with CUBEJS_API_SECRET, CUBE_CALLBACK_SECRET —
-#                    required when cube.enabled=true, unless
-#                    cube.existingSecret.name points at a user-managed Secret)
-#   - cube-config   (ConfigMap with the cube.js file)
-#   - cube-api      (Deployment + Service, port 4000)
-#   - cube-router   (Deployment + Service, port 9999, cubestore)
-#   - cube-worker-1 (Deployment + Service, port 9001, cubestore)
-#
-# The Twigex Deployment also gets three TWIGEX_COLLIMATO_CUBE_* env vars.
-#
-# Required values when cube.enabled=true (the chart validator hard-fails
-# without them, or upgrade fails with `secret "<release>-cube-secret" not found`):
-#   - cube.apiSecret      — random string, shared secret that Cube verifies the JWT from Twigex against.
-#   - cube.callbackSecret — random string, sent back to Twigex on every Cube callback.
-# Generate fresh ones per install. Suggested: `openssl rand -hex 32` for each.
-# Alternatively, manage the Secret yourself and set `cube.existingSecret.name`
-# to point at it; in that case the chart renders no cube Secret at all and
-# apiSecret/callbackSecret are not required. Your Secret must contain the
-# CUBEJS_API_SECRET / CUBE_CALLBACK_SECRET key names — cube-api reads the
-# Secret via envFrom, so the remapping in cube.existingSecret.keys applies
-# only to Twigex's secretKeyRefs, not to cube-api itself.
-cube:
-  enabled: false
-
-  image:
-    api:
-      repository: cubejs/cube
-      tag: "latest"
-      pullPolicy: IfNotPresent
-    store:
-      repository: cubejs/cubestore
-      tag: "latest"
-      pullPolicy: IfNotPresent
-
-  # Per-workload sizing
-  api:
-    replicas: 1
-    # Port for the cube-api Service, container, and probes. Used by Twigex to
-    # build TWIGEX_COLLIMATO_CUBE_API_URL (http://<release>-cube-api:<port>).
-    service:
-      port: 4000
-    resources:
-      requests: {cpu: 100m, memory: 256Mi}
-      limits:   {cpu: "1",  memory: 1Gi}
-  storeRouter:
-    resources:
-      requests: {cpu: 100m, memory: 512Mi}
-      limits:   {cpu: "1",  memory: 1Gi}
-  storeWorker:
-    replicas: 1
-    resources:
-      requests: {cpu: 100m, memory: 512Mi}
-      limits:   {cpu: "1",  memory: 1Gi}
-
-  pdb:
-    enabled: false             # default off: all cube workloads are single-replica
-    minAvailable: 1
-
-  # Secrets — either provide as values (apiSecret/callbackSecret) or as a
-  # user-managed Secret (set cube.existingSecret.name).
-  apiSecret: ""
-  callbackSecret: ""
-
-  existingSecret:
-    name: ""
-    keys:
-      CUBEJS_API_SECRET: CUBEJS_API_SECRET
-      CUBE_CALLBACK_SECRET: CUBE_CALLBACK_SECRET
-
-  # Address Cube uses to call back INTO Twigex (TWIGEX_INTERNAL_URL on the
-  # cube-api pod). Default: http://<release>:<twigex.service.port>/api/internal/cube.
-  # An override replaces the whole URL and MUST end in /api/internal/cube.
-  internalUrl: ""
-
-  devMode: false
