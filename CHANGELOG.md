@@ -4,6 +4,12 @@ All notable changes to this chart are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com) and the chart follows
 [Semantic Versioning](https://semver.org/).
 
+## [0.0.42] - 2026-11-20
+
+### Changed
+
+- Bundled app image updated to 0.19.0. No configuration changes.
+
 ## [0.0.41] - 2026-11-20
 
 ### Changed
